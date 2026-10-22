@@ -4,12 +4,17 @@ A comparison of Dijkstra, bidirectional Dijkstra, A* with straight-line distance
 
 ## Team Members (Names, IU Emails, GitHub Usernames, Roles)
 
-ADD HERE AND MARK PM
+**Xander Minch (Project Manager)**  
+IU Email: aledminc@iu.edu  
+GitHub Username: aledminc  
+Role: __
 
 **Lucas Gottdenker**  
 IU Email: lgottden@iu.edu  
 GitHub Username: lgottden  
 Role: __
+
+ADD HERE
 
 ## Project Structure
 
