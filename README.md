@@ -25,6 +25,7 @@ real-world-routing/
 ├── data/              # small datasets, or scripts to download large ones
 ├── tests/             # correctness tests (compare against brute force)
 ├── experiments/       # benchmark scripts and raw results
+├── references/        # papers and additional resources
 └── report/            # proposal, final report, figures, meeting log
 ```
 

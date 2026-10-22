@@ -8,16 +8,16 @@ subtitle: "Real-World Routing on Road Networks"
 format: pdf
 ---
 
-1. What's the project? The title (same as your Inscribe post) and, in a paragraph or two, the problem you're solving and why it's interesting.
+1. **What's the project?** The title (same as your Inscribe post) and, in a paragraph or two, the problem you're solving and why it's interesting.
 
-2. What algorithms will you use? Name the main algorithms and baselines, how they connect to what we've covered in class, and the running time you expect from each.
+2. **What algorithms will you use?** Name the main algorithms and baselines, how they connect to what we've covered in class, and the running time you expect from each.
 
-3. What data or inputs will you test on? Name the actual datasets, or how you'll generate test inputs. If you need an account or API key (BigQuery, OpenSky, etc.), say whether you already have access.
+3. **What data or inputs will you test on?** Name the actual datasets, or how you'll generate test inputs. If you need an account or API key (BigQuery, OpenSky, etc.), say whether you already have access.
 
-4. How will you evaluate it? What will you measure, what will you compare against, and how will you check that your implementation is correct?
+4. **How will you evaluate it?** What will you measure, what will you compare against, and how will you check that your implementation is correct?
 
-5. What's the plan? A week-by-week timeline up to the final deadline, with who's responsible for what.
+5. **What's the plan?** A week-by-week timeline up to the final deadline, with who's responsible for what.
 
-6. What could go wrong? One or two risks (data access, an algorithm harder than expected, etc.) and your backup plan.
+6. **What could go wrong?** One or two risks (data access, an algorithm harder than expected, etc.) and your backup plan.
 
-7. References. The papers you're starting from, plus anything else you've found.
+7. **References.** The papers you're starting from, plus anything else you've found.
