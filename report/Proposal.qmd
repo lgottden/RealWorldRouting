@@ -10,9 +10,21 @@ format: pdf
 
 1. **What's the project?** The title (same as your Inscribe post) and, in a paragraph or two, the problem you're solving and why it's interesting.
 
+   **Real-World Routing on Road Networks**
+
+   PROJECT DESCRIPTION
+
 2. **What algorithms will you use?** Name the main algorithms and baselines, how they connect to what we've covered in class, and the running time you expect from each.
 
+   Dijkstra, bidirectional Dijkstra, A$^*$ with straight-line distance, ALT (A$^*$ with precomputed landmark distances)
+
+   ALGORITHM DESCRIPTIONS
+
 3. **What data or inputs will you test on?** Name the actual datasets, or how you'll generate test inputs. If you need an account or API key (BigQuery, OpenSky, etc.), say whether you already have access.
+
+   OpenStreetMap
+
+   ADD DATASETS(?), GET ACCESS
 
 4. **How will you evaluate it?** What will you measure, what will you compare against, and how will you check that your implementation is correct?
 
@@ -21,3 +33,5 @@ format: pdf
 6. **What could go wrong?** One or two risks (data access, an algorithm harder than expected, etc.) and your backup plan.
 
 7. **References.** The papers you're starting from, plus anything else you've found.
+
+   We are starting with the papers suggested in the list of final project ideas, *Route Planning in Transportation Networks* and *Contraction Hierarchies: Faster and Simpler Hierarchical Routing in Road Networks*. These papers, along with any other resources we decide to use in the future, are available in the `references` folder of our GitHub repository.
