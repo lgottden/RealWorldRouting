@@ -15,9 +15,9 @@ GitHub Username: lgottden
 Role: __
 
 **Andrew Buswell**
-IU Email: abuswell@iu.edu
-Github Userename: abuswell
-Role: Backend Dev
+IU Email: abuswell@iu.edu  
+Github Userename: abuswell  
+Role: Backend Dev  
 
 ADD HERE
 
