@@ -19,6 +19,11 @@ IU Email: abuswell@iu.edu
 Github Userename: abuswell  
 Role: Backend Dev  
 
+**Jonathan Vidal**
+IU Email: jwvidal@iu.edu  
+Github Userename: jwvidal
+Role: Frontend Dev 
+
 ADD HERE
 
 ## Project Structure
