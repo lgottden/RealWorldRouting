@@ -2,29 +2,32 @@
 
 A comparison of Dijkstra, bidirectional Dijkstra, A* with straight-line distance, and ALT (A* with precomputed landmark distances) on real OpenStreetMap road networks to show how modern routing algorithms shrink the search space and enable millisecond‑fast navigation.
 
-## Team Members (Names, IU Emails, GitHub Usernames, Roles)
+## Team Members
 
-**Xander Minch (Project Manager)**  
+**Xander Minch**  
 IU Email: aledminc@iu.edu  
-GitHub Username: aledminc  
-Role: __
+GitHub Username: `aledminc`  
+Role: Project Manager & General Engineer
 
 **Lucas Gottdenker**  
 IU Email: lgottden@iu.edu  
-GitHub Username: lgottden  
-Role: __
+GitHub Username: `lgottden`  
+Role: Data/Validation Engineer
 
-**Andrew Buswell**
+**Andrew Buswell**  
 IU Email: abuswell@iu.edu  
-Github Userename: abuswell  
-Role: Backend Dev  
+GitHub Username: `abuswell`  
+Role: Back-End Developer
 
-**Jonathan Vidal**
+**Jonathan Vidal**  
 IU Email: jwvidal@iu.edu  
-Github Userename: jwvidal
-Role: Frontend Dev 
+GitHub Username: `jwvidal`  
+Role: Front-End Developer
 
-ADD HERE
+**Alan Dockemeyer**  
+IU Email: aldock@iu.edu  
+GitHub Username: `aldock`  
+Role: Integration Engineer
 
 ## Project Structure
 
@@ -41,4 +44,4 @@ real-world-routing/
 
 ## How to Run
 
-ADD HERE
+**Placeholder**
