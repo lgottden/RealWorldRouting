@@ -8,6 +8,7 @@ from heapq import heappush, heappop
 
 #Takes a graph, a start and end node
 #Returns distance, the route from start to goal in a list,
+#the number of explored nodes, the order of nodes explored,
 #and time to run the algorithm in seconds
 def Dijkstra(graph,start,goal):
 
@@ -80,7 +81,7 @@ def Dijkstra(graph,start,goal):
             while route[0] != start:
                 route.insert(0,parent.get(route[0]))
 
-        return dist[goal],route,time.time()-start_time,
+        return dist[goal],route,len(order),order,time.time()-start_time,
 
 
 #Quick tests
