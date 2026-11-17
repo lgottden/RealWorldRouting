@@ -78,7 +78,7 @@ def A_Star(graph,start,goal):
         #find the route if one exists
         route = []
         if parent.get(goal):
-            route.append(parent.get(goal))
+            route.append(goal)
             while route[0] != start:
                 route.insert(0,parent.get(route[0]))
 
