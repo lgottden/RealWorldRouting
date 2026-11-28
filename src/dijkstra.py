@@ -81,7 +81,7 @@ def Dijkstra(graph,start,goal):
             while route[0] != start:
                 route.insert(0,parent.get(route[0]))
 
-        return dist[goal],route,len(order),order,time.time()-start_time,
+        return dist.get(goal, float('inf')), route, len(order), order, time.time() - start_time
 
 
 #Quick tests
