@@ -1,6 +1,5 @@
 import os
 import pickle
-import osmnx as ox
 import time
 from heapq import heappush, heappop
 
@@ -18,6 +17,8 @@ def Dijkstra(graph,start,goal):
     elif not(goal in graph):
         raise ValueError("Goal does not appear in the graph")
     else:
+        if start == goal:
+            return 0, [start], 1, [start], 0.0
 
         #Store distance to each node
         dist = {}
@@ -76,12 +77,12 @@ def Dijkstra(graph,start,goal):
 
         #find the route if one exists
         route = []
-        if parent.get(goal):
+        if goal in parent:
             route.append(goal)
             while route[0] != start:
                 route.insert(0,parent.get(route[0]))
 
-        return dist[goal],route,len(order),order,time.time()-start_time,
+        return dist.get(goal,float('inf')),route,len(order),order,time.time()-start_time,
 
 
 #Quick tests

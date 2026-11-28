@@ -1,2 +1,15 @@
 html, body { height: 100%; margin: 0; }
-#map { height: 100%; }
+body { display: flex; font: 15px/1.5 system-ui, sans-serif; color: #172033; }
+#controls { width: 290px; padding: 20px; overflow: auto; box-sizing: border-box; }
+h1 { font-size: 21px; margin-top: 0; }
+select, button { width: 100%; padding: 9px; margin: 6px 0; font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+#map { flex: 1; min-width: 0; height: 100%; }
+#status { font-size: 13px; }
+#results { font-size: 13px; }
+@media (max-width: 640px) {
+  body { flex-direction: column; }
+  #controls { width: 100%; max-height: 42vh; padding: 12px; }
+  #map { min-height: 58vh; }
+}

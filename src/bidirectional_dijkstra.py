@@ -1,6 +1,5 @@
 import os
 import pickle
-import osmnx as ox
 import time
 from heapq import heappush, heappop
 
@@ -57,10 +56,10 @@ def Bidi_Dijkstra(graph,start,goal):
 
         #If start and goal are equal return 
         if start == goal:
-            return 0,[],1,[start],time.time()-start_time,
+            return 0,[start],1,[start],time.time()-start_time,
 
         #Run BiDirectional Dijkstras algorithm
-        while pq_for and pq_for:
+        while pq_for and pq_back:
 
             
             cost_for, node_for = heappop(pq_for)

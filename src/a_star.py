@@ -1,6 +1,5 @@
 import os
 import pickle
-import osmnx as ox
 import time
 import math
 from heapq import heappush, heappop
@@ -13,11 +12,33 @@ def distance(node1, node2):
     dist = math.sqrt(x_dist + y_dist)
     return dist
 
+def heuristic_scale(graph):
+    """Find a safe multiplier for Euclidean distance on this weighted graph.
+
+    For each edge (u,v), scale * distance(u,v) <= length(u,v).
+    The triangle inequality then makes the heuristic consistent for every goal.
+    Recompute after changing coordinates or lengths. A zero-cost spatial edge
+    makes the scale zero, which safely reduces A* to Dijkstra's search.
+    """
+    scale = 1.0
+    for u, v, edge in graph.edges(data=True):
+        length = float(edge["length"])
+        if not math.isfinite(length) or length < 0:
+            raise ValueError("Edge lengths must be finite and nonnegative")
+        straight = distance(graph.nodes[u], graph.nodes[v])
+        if not math.isfinite(straight):
+            raise ValueError("Node coordinates must be finite")
+        if straight > 0:
+            scale = min(scale, length / straight)
+    # Round down slightly so floating-point division does not overshoot the bound.
+    return scale * (1.0 - 1e-12)
+
+
 #Takes a graph, a start and end node
 #Returns distance, the route from start to goal in a list,
 #the number of explored nodes, the order of nodes explored,
 #and time to run the algorithm in seconds
-def A_Star(graph,start,goal):
+def A_Star(graph,start,goal,*,scale=None):
 
     #Check if start and goal are in graph
     if not(start in graph):
@@ -25,6 +46,10 @@ def A_Star(graph,start,goal):
     elif not(goal in graph):
         raise ValueError("Goal does not appear in the graph")
     else:
+        if start == goal:
+            return 0, [start], 1, [start], 0.0
+        if scale is None:
+            scale = heuristic_scale(graph)
         #get order of explored nodes
         order = []
 
@@ -42,7 +67,7 @@ def A_Star(graph,start,goal):
         #dict for f_score
         #distance + heuristic 
         f_score = {}
-        f_score.update({start:distance(graph.nodes[start],graph.nodes[goal])})
+        f_score.update({start:scale * distance(graph.nodes[start],graph.nodes[goal])})
 
         start_time = time.time()
 
@@ -69,7 +94,7 @@ def A_Star(graph,start,goal):
                     dist.update({neigh: temp_dist})
                     parent.update({neigh:node})
                     f_score.update({neigh:temp_dist +
-                                    distance(graph.nodes[neigh],graph.nodes[goal])})
+                                    scale * distance(graph.nodes[neigh],graph.nodes[goal])})
                     heappush(open_set,(f_score.get(neigh),neigh))
                 
 
@@ -77,7 +102,7 @@ def A_Star(graph,start,goal):
 
         #find the route if one exists
         route = []
-        if parent.get(goal):
+        if goal in parent:
             route.append(goal)
             while route[0] != start:
                 route.insert(0,parent.get(route[0]))
