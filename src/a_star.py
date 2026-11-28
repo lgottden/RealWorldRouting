@@ -30,7 +30,6 @@ def heuristic_scale(graph):
             raise ValueError("Node coordinates must be finite")
         if straight > 0:
             scale = min(scale, length / straight)
-    # Round down slightly so floating-point division does not overshoot the bound.
     return scale * (1.0 - 1e-12)
 
 
@@ -40,7 +39,6 @@ def heuristic_scale(graph):
 #and time to run the algorithm in seconds
 def A_Star(graph,start,goal,*,scale=None):
 
-    #Check if start and goal are in graph
     if not(start in graph):
         raise ValueError("Start does not appear in the graph")
     elif not(goal in graph):
