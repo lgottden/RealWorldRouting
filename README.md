@@ -64,9 +64,9 @@ npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
 Open http://127.0.0.1:5173. Click the map once for the start, once for the destination,
-select an algorithm (or compare all three), and click **Find route**. The map shows the
+select one or more algorithms, and click **Run**. The map shows the
 road route and explored nodes; the panel reports distance, algorithm runtime, unique
-nodes, and queue pops. Click **Reset points** to clear the trip.
+nodes, and recorded visits. Click **Reset** to clear the trip; drag either marker to change an endpoint.
 
 The API loads `data/bloomington.graphml` once at startup, independently of the shell's
 working directory. OSMnx is only needed to regenerate the dataset with `data/read_map.py`;
@@ -99,8 +99,9 @@ route. Malformed requests, unsupported algorithms, and points more than 2 km fro
 network return HTTP 422.
 
 `runtime_ms` is the algorithm's reported runtime and excludes graph loading, snapping,
-serialization, and network transfer. `explored_count` is the existing algorithm's queue-pop
-count, which can include duplicates; `unique_explored_count` deduplicates those nodes.
+serialization, and network transfer. `explored_count` is the algorithm's recorded visit count, which can include duplicates.
+A* skips stale queue entries before recording visits; the other algorithms may record
+them. `unique_explored_count` deduplicates the recorded nodes.
 These counts should not be described as settled vertices without further instrumentation.
 
 For a different API address, set `VITE_API_URL` in `frontend/.env.local` before running
@@ -121,7 +122,7 @@ The tests cover real-map API responses, coordinate conversion, route length/edge
 invalid inputs, no-route and same-node cases, CORS, and a deterministic sample of 20
 road-network queries compared with NetworkX.
 
-The additional correctness suite (`tests/test_correctness.py`) checks an A* overestimate
+The additional correctness suite (`tests/test_integration_correctness.py`) checks an A* overestimate
 regression, all 49 ordered start/goal pairs on each of 10 generated seven-node directed
 multigraphs, 100 additional deterministic real-road queries, and the safe heuristic bound
 on every road edge. It checks distances using NetworkX Bellman-Ford on the small graphs and NetworkX
@@ -132,11 +133,12 @@ routes may use different nodes, so tests compare optimal distance rather than id
 Run only the correctness suite with:
 
 ```bash
-python -m pytest tests/test_correctness.py -v
+python -m pytest tests/test_integration_correctness.py -v
 ```
 
-A* now scales its geometric estimate by the minimum of `1` and
-`edge_length / straight_line_edge_distance` across all nonzero-distance edges, with a
+A* retains the upstream conservative `0.995` geometric estimate and applies an additional
+graph-derived scale: the minimum of `1` and `edge_length / estimated_edge_distance`
+across all nonzero-distance edges, with a
 small downward rounding margin. This guarantees the edge bound used by the triangle
 inequality to establish consistency, assuming finite coordinates and nonnegative lengths.
 The API computes this factor once at startup. Recompute it if the graph changes.

@@ -9,7 +9,7 @@ def distance(node1, node2):
 
     x_dist = (node1.get('x') - node2.get('x'))**2
     y_dist = (node1.get('y') - node2.get('y'))**2
-    dist = math.sqrt(x_dist + y_dist)
+    dist = math.sqrt(x_dist + y_dist) * 0.995
     return dist
 
 def heuristic_scale(graph):
@@ -65,7 +65,7 @@ def A_Star(graph,start,goal,*,scale=None):
         dist.update({start:0})
 
         #dict for f_score
-        #distance + heuristic 
+        #distance + heuristic
         f_score = {}
         f_score.update({start:scale * distance(graph.nodes[start],graph.nodes[goal])})
 
@@ -74,6 +74,10 @@ def A_Star(graph,start,goal,*,scale=None):
         #Scan through neighbors until goal found
         while open_set:
             cost, node = heappop(open_set)
+
+            if cost > f_score.get(node, float('inf')):
+                continue
+
             order.append(node)
 
             if node == goal:
@@ -89,14 +93,14 @@ def A_Star(graph,start,goal,*,scale=None):
                     if length > length_edge:
                         length = length_edge
 
-                temp_dist = dist.get(node) + length
+                temp_dist = dist.get(node, float('inf')) + length
                 if dist.get(neigh,float('inf')) > temp_dist:
                     dist.update({neigh: temp_dist})
                     parent.update({neigh:node})
                     f_score.update({neigh:temp_dist +
                                     scale * distance(graph.nodes[neigh],graph.nodes[goal])})
                     heappush(open_set,(f_score.get(neigh),neigh))
-                
+
 
 
 

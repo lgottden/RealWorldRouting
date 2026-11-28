@@ -1,86 +1,111 @@
-"""Independent distance/route checks, including a regression for unsafe A*."""
-import itertools
-import math
-import random
-
-import networkx as nx
+import sys
+import json
 import pytest
+import pickle
+import math
+import networkx as nx
+from pathlib import Path
 
-from src.api import ALGORITHMS, load_service
+root = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(root))
 
-
-def expected_distance(graph, start, goal, method="bellman-ford"):
-    try:
-        return nx.shortest_path_length(graph, start, goal, weight="length", method=method)
-    except nx.NetworkXNoPath:
-        return math.inf
-
-
-def check_route(graph, start, goal, algorithm, expected=None):
-    if expected is None:
-        expected = expected_distance(graph, start, goal)
-    actual, path, count, explored, elapsed = algorithm(graph, start, goal)
-    assert actual == pytest.approx(expected, rel=1e-9, abs=1e-7), (algorithm.__name__, start, goal, actual, expected)
-    assert count == len(explored)
-    assert elapsed >= 0 and all(node in graph for node in explored)
-    if math.isinf(expected):
-        assert path == []
-    else:
-        assert path[0] == start and path[-1] == goal
-        assert all(graph.has_edge(u,v) for u,v in zip(path,path[1:]))
-        length = sum(min(edge["length"] for edge in graph[u][v].values()) for u,v in zip(path,path[1:]))
-        assert length == pytest.approx(actual, rel=1e-9, abs=1e-7)
-
-
-@pytest.mark.parametrize("algorithm", ALGORITHMS.values(), ids=ALGORITHMS.keys())
-def test_heuristic_overestimate_regression(algorithm):
-    # A valid two-edge route costs 2. An unsafe geometric heuristic returns 10.
-    graph = nx.MultiDiGraph()
-    graph.add_node(0, x=0, y=0)
-    graph.add_node(1, x=100, y=0)
-    graph.add_node(2, x=1, y=0)
-    graph.add_edge(0,2,length=10)
-    graph.add_edge(0,1,length=1)
-    graph.add_edge(1,2,length=1)
-    check_route(graph,0,2,algorithm)
-
-
-@pytest.mark.parametrize("seed", range(10))
-def test_all_pairs_small_directed_graphs(seed):
-    rng = random.Random(seed)
-    graph = nx.MultiDiGraph()
-    for node in range(7):
-        graph.add_node(node,x=rng.uniform(-100,100),y=rng.uniform(-100,100))
-    for u,v in itertools.permutations(graph,2):
-        if rng.random() < 0.22:
-            graph.add_edge(u,v,length=rng.randint(0,20))
-            if rng.random() < 0.3:
-                graph.add_edge(u,v,length=rng.randint(0,20))
-    for start,goal in itertools.product(graph, repeat=2):
-        for algorithm in ALGORITHMS.values():
-            check_route(graph,start,goal,algorithm)
-
+from src.a_star import A_Star
+from src.bidirectional_dijkstra import Bidi_Dijkstra
+from src.dijkstra import Dijkstra
 
 @pytest.fixture(scope="module")
-def service():
-    return load_service()
+def graph():
+    with open(f"{root}/data/bloomington.pkl", "rb") as f:
+        return pickle.load(f)
 
+def load_pairs(per_bucket=20):
+    with open(f"{root}/tests/test_queries.json", "r") as f:
+        data = json.load(f)
 
-def test_road_heuristic_bound_for_every_edge(service):
-    # Sufficient for consistency for every target, using the triangle inequality.
-    from src.a_star import heuristic_scale, distance
-    scale = heuristic_scale(service.graph)
-    assert scale == service.astar_scale
-    assert 0 <= scale <= 1
-    for u,v,edge in service.graph.edges(data=True):
-        assert scale * distance(service.graph.nodes[u],service.graph.nodes[v]) <= edge["length"] + 1e-8
+    pairs = []
+    for bucket in ["short", "medium", "long"]:
+        for u, v, _ in data[bucket][:per_bucket]:
+            pairs.append((u, v))
 
+    return pairs
 
-def test_100_real_road_queries(service):
-    rng = random.Random(2026)
-    nodes = list(service.graph)
-    for _ in range(100):
-        start,goal = rng.sample(nodes,2)
-        expected = expected_distance(service.graph, start, goal, method="dijkstra")
-        for algorithm in ALGORITHMS.values():
-            check_route(service.graph,start,goal,algorithm,expected=expected)
+ALGORITHMS = [Dijkstra, Bidi_Dijkstra, A_Star]
+SAMPLE_PAIRS = load_pairs(per_bucket=20)
+
+@pytest.mark.parametrize("algo", ALGORITHMS)
+@pytest.mark.parametrize("start,goal", SAMPLE_PAIRS)
+def test_shortest_path_accuracy(graph, algo, start, goal):
+    expected_dist = nx.shortest_path_length(graph, start, goal, weight="length")
+    dist, route, num_explored, order, elapsed = algo(graph, start, goal)
+
+    assert math.isclose(dist, expected_dist, rel_tol=1e-6), (
+        f"{algo.__name__} returned {dist}, expected {expected_dist}"
+    )
+
+    assert route[0] == start
+    assert route[-1] == goal
+
+    assert num_explored == len(order)
+    assert num_explored >= len(route)
+    assert elapsed >= 0.0
+
+    reconstructed_dist = 0.0
+    for u, v in zip(route[:-1], route[1:]):
+        assert graph.has_edge(u, v), f"Invalid edge ({u}, {v}) in {algo.__name__} route"
+        min_edge_len = min(edge["length"] for edge in graph.get_edge_data(u, v).values())
+        reconstructed_dist += min_edge_len
+
+    assert math.isclose(reconstructed_dist, dist, rel_tol=1e-6)
+
+@pytest.mark.parametrize("start,goal", SAMPLE_PAIRS[-10:])
+def test_cross_algorithm_consistency(graph, start, goal):
+    d_dist, _, d_explored, _, _ = Dijkstra(graph, start, goal)
+    b_dist, _, b_explored, _, _ = Bidi_Dijkstra(graph, start, goal)
+    a_dist, _, a_explored, _, _ = A_Star(graph, start, goal)
+
+    assert math.isclose(d_dist, b_dist, rel_tol=1e-6)
+    assert math.isclose(d_dist, a_dist, rel_tol=1e-6)
+
+    assert a_explored <= d_explored, f"A* ({a_explored}) explored more nodes than Dijkstra ({d_explored})"
+    assert b_explored <= d_explored, f"Bidi ({b_explored}) explored more nodes than Dijkstra ({d_explored})"
+
+@pytest.mark.parametrize("algo", ALGORITHMS)
+def test_same_start_and_goal(graph, algo):
+    node = SAMPLE_PAIRS[0][0]
+    dist, route, num_explored, order, elapsed = algo(graph, node, node)
+
+    assert dist == 0
+    assert num_explored >= 1
+    assert elapsed >= 0.0
+
+@pytest.mark.parametrize("algo", ALGORITHMS)
+def test_invalid_nodes_raise_value_error(graph, algo):
+    valid_node = SAMPLE_PAIRS[0][0]
+    fake_node = -999999999
+
+    with pytest.raises(ValueError):
+        algo(graph, fake_node, valid_node)
+
+    with pytest.raises(ValueError):
+        algo(graph, valid_node, fake_node)
+
+@pytest.mark.parametrize("algo", ALGORITHMS)
+def test_unreachable_goal(graph, algo):
+    sccs = list(nx.strongly_connected_components(graph))
+    if len(sccs) < 2:
+        pytest.skip("Graph is fully strongly connected, no unreachable pairs exist.")
+
+    largest_scc = max(sccs, key=len)
+    other_scc = next(c for c in sccs if c != largest_scc)
+
+    u = next(iter(largest_scc))
+    v = next(iter(other_scc))
+
+    if nx.has_path(graph, u, v):
+        u, v = v, u
+    if nx.has_path(graph, u, v):
+        pytest.skip("Could not isolate an unreachable pair.")
+
+    dist, route, num_explored, order, elapsed = algo(graph, u, v)
+    assert math.isinf(dist)
+    assert route == []

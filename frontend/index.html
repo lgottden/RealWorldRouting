@@ -4,25 +4,49 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Bloomington Routing</title>
+    <title>Real-World Routing Comparison</title>
   </head>
   <body>
-    <aside id="controls">
-      <h1>Bloomington Routing</h1>
-      <p>Click the map to set a start, then a destination.</p>
-      <label for="algorithm">Algorithm</label>
-      <select id="algorithm">
-        <option value="dijkstra">Dijkstra</option>
-        <option value="a_star">A*</option>
-        <option value="bidirectional_dijkstra">Bidirectional Dijkstra</option>
-        <option value="all">Compare all three</option>
-      </select>
-      <button id="run" disabled>Find route</button>
-      <button id="reset">Reset points</button>
-      <p id="status" role="status" aria-live="polite">Select a starting point.</p>
-      <div id="results"></div>
-    </aside>
-    <div id="map" aria-label="Routing map"></div>
-    <script type="module" src="/src/main.js"></script>
+    <div id="app">
+      <div id="map"></div>
+      <aside id="panel">
+        <h2>Routing Algorithms</h2>
+
+        <div id="state-select" class="state-section">
+          <p id="select-prompt">Click the map to place a start point and an end point</p>
+        </div>
+
+        <div id="state-choose" class="state-section">
+          <p>Select one or more algorithms to run:</p>
+          <div id="algo-list"></div>
+          <div class="actions">
+            <button id="run-btn" type="button" disabled>Run</button>
+          </div>
+        </div>
+
+        <div id="state-results" class="state-section">
+          <p>Results:</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Algorithm</th>
+                <th>Status / metrics</th>
+              </tr>
+            </thead>
+            <tbody id="results-body"></tbody>
+          </table>
+          <div class="actions">
+            <button id="back-btn" type="button">Back</button>
+          </div>
+        </div>
+
+        <p id="api-status" role="status" aria-live="polite"></p>
+
+        <div class="actions global-actions">
+          <button id="reset" type="button">Reset</button>
+        </div>
+        </aside>
+        </div>
+        <script type="module" src="/src/main.js"></script>
   </body>
 </html>
