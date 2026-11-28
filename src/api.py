@@ -40,8 +40,7 @@ class RouteRequest(BaseModel):
 class RoutingService:
     def __init__(self, graph):
         self.graph = graph
-        # The loaded graph stays unchanged while serving. Compute the safe A*
-        # bound once; exclude this preprocessing from per-query runtime.
+
         self.astar_scale = heuristic_scale(graph)
         self.algorithms = dict(ALGORITHMS)
         self.algorithms["a_star"] = partial(A_Star, scale=self.astar_scale)
@@ -103,7 +102,7 @@ class RoutingService:
 
 
 def load_service(path=DATA_PATH):
-    # GraphML avoids loading executable pickle data and does not require OSMnx.
+
     graph = nx.read_graphml(path, node_type=int, force_multigraph=True)
     for _,data in graph.nodes(data=True):
         data["x"],data["y"] = float(data["x"]),float(data["y"])
