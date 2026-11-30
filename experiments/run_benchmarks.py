@@ -65,8 +65,8 @@ def main():
         .reset_index()
     )
 
-    df.to_csv(f"{root}/tests/raw_benchmark_results.csv", index=False)
-    summary.to_csv(f"{root}/tests/summary_benchmark_results.csv", index=False)
+    df.to_csv(f"{root}/experiments/raw_benchmark_results.csv", index=False)
+    summary.to_csv(f"{root}/experiments/summary_benchmark_results.csv", index=False)
 
     print("\n=== BENCHMARK SUMMARY (Median & 95th Percentile) ===")
     print(summary.to_string(index=False))
