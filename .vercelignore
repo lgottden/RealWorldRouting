@@ -1,0 +1,15 @@
+.git/
+.vercel/
+.venv/
+**/__pycache__/
+.pytest_cache/
+.env*
+frontend/
+tests/
+experiments/
+report/
+references/
+data/bloomington.osm
+data/bloomington.pkl
+data/read_map.py
+.DS_Store

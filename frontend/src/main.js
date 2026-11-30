@@ -5,10 +5,16 @@ import markerIcon from 'leaflet/dist/images/marker-icon.png';
 import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 import './style.css';
 
-L.Icon.Default.mergeOptions({
-  iconRetinaURL: markerIcon2x,
-  iconURL: markerIcon,
-  iconShadow: markerShadow,
+// Explicit icons avoid Leaflet's automatic image-path detection in bundled builds.
+const markerStyle = L.icon({
+  iconRetinaUrl: markerIcon2x,
+  iconUrl: markerIcon,
+  shadowUrl: markerShadow,
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  popupAnchor: [1, -34],
+  tooltipAnchor: [16, -28],
+  shadowSize: [41, 41],
 });
 
 // all route algo and colors subject to change
@@ -19,7 +25,7 @@ const ALGORITHMS = [
   { id: 'alt', label: 'ALT', color: '#984ea3', available: false},
 ];
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
+const API_URL = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://127.0.0.1:8000' : '')).trim().replace(/\/+$/, '');
 const API_IDS = { dijkstra: 'dijkstra', bidirectional: 'bidirectional_dijkstra', astar: 'a_star' };
 let activeRequest = null;
 let requestGeneration = 0;
@@ -177,14 +183,14 @@ map.on('click',function (e){
 
   if (!startMarker){
 
-    startMarker = L.marker(e.latlng, { draggable: true })
+    startMarker = L.marker(e.latlng, { draggable: true, icon: markerStyle })
     .addTo(map)
     .bindTooltip('Start');
     startMarker.on('dragend',handleMarkerDragEnd);
     updateSelectPrompt();
 
   }else if(!endMarker) {
-    endMarker =  L.marker(e.latlng, { draggable: true })
+    endMarker =  L.marker(e.latlng, { draggable: true, icon: markerStyle })
     .addTo(map)
     .bindTooltip('End');
     endMarker.on('dragend',handleMarkerDragEnd)
@@ -199,6 +205,10 @@ runBtn.addEventListener('click', async function () {
   if (!startMarker || !endMarker || activeRequest) return;
   const selectedIds = getSelectedAlgoIds();
   if (!selectedIds.length) return;
+  if (!API_URL) {
+    apiStatus.textContent = 'Routing is not connected yet. Deploy the Python API, set VITE_API_URL in Vercel, and redeploy the frontend.';
+    return;
+  }
   const generation = ++requestGeneration;
   activeRequest = new AbortController();
   const start = startMarker.getLatLng();
@@ -251,7 +261,9 @@ runBtn.addEventListener('click', async function () {
     selectedIds.forEach((id) => { results[id] = { status: 'Error' }; });
     renderResultsTable();
     apiStatus.textContent = error instanceof TypeError
-      ? `Cannot reach the routing API at ${API_URL}. Start the Python server and try again.`
+      ? import.meta.env.DEV
+        ? `Cannot reach the routing API at ${API_URL}. Start the Python server and try again.`
+        : `Cannot reach the hosted routing API at ${API_URL}. Check the backend deployment and its allowed frontend origins.`
       : error.message;
   } finally {
     if (generation === requestGeneration) {

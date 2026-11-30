@@ -122,7 +122,10 @@ async def lifespan(app):
 app = FastAPI(title="Bloomington Routing API", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=[
+        "http://localhost:5173", "http://127.0.0.1:5173",
+        "https://real-world-routing.vercel.app",
+    ],
     allow_methods=["GET", "POST"], allow_headers=["Content-Type"],
 )
 
