@@ -52,6 +52,13 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '&copy; OpenStreetMap contributors',
 }).addTo(map);
 
+const mapResizeObserver = new ResizeObserver(() => {
+  map.invalidateSize( { pan: false});
+
+});
+
+mapResizeObserver.observe(document.getElementById('map'));
+
 //refrences
 
 const selectSection = document.getElementById('state-select');
