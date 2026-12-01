@@ -32,6 +32,7 @@ class Location(BaseModel):
 class RouteRequest(BaseModel):
     start: Location
     goal: Location
+    include_search_steps: bool = False
     algorithms: list[Literal["dijkstra", "a_star", "bidirectional_dijkstra"]] = Field(
         default_factory=lambda: ["dijkstra"], min_length=1, max_length=3
     )
@@ -88,7 +89,8 @@ class RoutingService:
         for name in dict.fromkeys(query.algorithms):
             distance, route, count, explored, elapsed = self.algorithms[name](self.graph, start, goal)
             reachable = math.isfinite(distance)
-            results.append({
+            unique_nodes = list(dict.fromkeys(explored))
+            result = {
                 "algorithm": name, "status": "ok" if reachable else "no_route",
                 "distance_m": distance if reachable else None,
                 "runtime_ms": elapsed * 1000,
@@ -96,8 +98,13 @@ class RoutingService:
                 "unique_explored_count": len(set(explored)),
                 "route_node_ids": route,
                 "route": self.route_geometry(route),
-                "explored": {"type": "MultiPoint", "coordinates": [list(self.map_positions[n]) for n in dict.fromkeys(explored)]},
-            })
+                "explored": {"type": "MultiPoint", "coordinates": [list(self.map_positions[n]) for n in unique_nodes]},
+            }
+            if query.include_search_steps:
+                # Indices preserve repeated visits without repeating coordinate pairs.
+                indices = {node: index for index, node in enumerate(unique_nodes)}
+                result["search_steps"] = [indices[node] for node in explored]
+            results.append(result)
         return {"start": start_info, "goal": goal_info, "results": results}
 
 

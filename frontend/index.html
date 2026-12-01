@@ -8,7 +8,33 @@
   </head>
   <body>
     <div id="app">
-      <div id="map"></div>
+      <div id="map">
+        <section id="map-playback" aria-label="Search replay controls">
+          <div id="speed-menu" hidden>
+            <label for="replay-speed">Search replay speed</label>
+            <select id="replay-speed">
+              <option value="0" selected>Instant (default)</option>
+              <option value="2000">Fast — about 2 seconds</option>
+              <option value="8000">Slow — about 8 seconds</option>
+              <option value="20000">Very slow — about 20 seconds</option>
+            </select>
+            <p class="replay-note">Playback speed does not change measured runtime.</p>
+          </div>
+          <div class="map-playback-buttons">
+            <button id="speed-toggle" type="button" aria-expanded="false" aria-controls="speed-menu">Speed: Instant</button>
+            <button id="rewind-btn" type="button" aria-label="Skip backward 10 percent" disabled>−10%</button>
+            <button id="pause-btn" type="button" disabled>Play</button>
+            <button id="forward-btn" type="button" aria-label="Skip forward 10 percent" disabled>+10%</button>
+            <button id="replay-btn" type="button" disabled>Replay</button>
+            <button id="skip-btn" type="button" disabled>Show all</button>
+          </div>
+          <div class="map-playback-timeline">
+            <input id="replay-position" type="range" min="0" max="100" value="0" step="1" aria-label="Replay position" disabled />
+            <span id="replay-percent">0%</span>
+          </div>
+          <p id="replay-progress" role="status" aria-live="polite">Choose a trip to replay its search.</p>
+        </section>
+      </div>
       <aside id="panel">
         <h2>Routing Algorithms</h2>
 
@@ -18,6 +44,10 @@
 
         <div id="state-choose" class="state-section">
           <p>Select one or more algorithms to run:</p>
+          <div class="actions selection-actions">
+            <button id="select-all-algos" type="button">Select all</button>
+            <button id="clear-algos" type="button">Clear selections</button>
+          </div>
           <div id="algo-list"></div>
           <div class="actions">
             <button id="run-btn" type="button" disabled>Run</button>
@@ -25,7 +55,11 @@
         </div>
 
         <div id="state-results" class="state-section">
-          <p>Results:</p>
+          <p>Results: toggle an algorithm to show or hide it on the map.</p>
+          <div class="actions selection-actions">
+            <button id="show-all-results" type="button">Show all routes</button>
+            <button id="hide-all-results" type="button">Hide all routes</button>
+          </div>
           <table>
             <thead>
               <tr>
@@ -35,6 +69,7 @@
             </thead>
             <tbody id="results-body"></tbody>
           </table>
+          <p class="replay-note">Completion places are ranked by measured runtime. Map colors identify algorithms; badge colors show rank.</p>
           <div class="actions">
             <button id="back-btn" type="button">Back</button>
           </div>
