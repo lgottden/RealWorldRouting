@@ -1,50 +1,102 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Real-World Routing Comparison</title>
-  </head>
-  <body>
-    <div id="app">
-      <div id="map"></div>
-      <aside id="panel">
-        <h2>Routing Algorithms</h2>
 
-        <div id="state-select" class="state-section">
-          <p id="select-prompt">Click the map to place a start point and an end point</p>
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real-World Routing Comparison</title>
+</head>
+
+<body>
+  <div id="app">
+    <div id="map"></div>
+    <aside id="panel">
+      <h2>Routing Algorithms</h2>
+
+      <div id="state-select" class="state-section">
+        <p id="select-prompt">Click the map to place a start point and an end point</p>
+      </div>
+
+      <div id="state-choose" class="state-section">
+        <p>Select one or more algorithms to run:</p>
+        <div id="algo-list"></div>
+        <div class="actions">
+          <button id="run-btn" type="button" disabled>Run</button>
         </div>
-
-        <div id="state-choose" class="state-section">
-          <p>Select one or more algorithms to run:</p>
-          <div id="algo-list"></div>
-          <div class="actions">
-            <button id="run-btn" type="button" disabled>Run</button>
+      </div>
+      //start
+      <div id="state-results" class="state-section">
+        <p>Comparison Results:</p>
+        <div class="summary">
+          <div class="metrics">
+            <span>Shortest Distance</span>
+            <strong id="shortest-distance">-</strong>
+          </div>
+          <div class="metric-card">
+            <span>Fastest Algorithm</span>
+            <strong id="fastest-algorithm">-</strong>
           </div>
         </div>
 
-        <div id="state-results" class="state-section">
-          <p>Results:</p>
-          <table>
-            <thead>
-              <tr>
-                <th>Algorithm</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="results-body"></tbody>
-          </table>
-          <div class="actions">
-            <button id="back-btn" type="button">Back</button>
-          </div>
+        // disclose
+        <p>Visualization mode</p>
+
+        <div class="view-toggle">
+          <button id="compare-mode" class="active" type="button" disabled>
+            Compare all
+          </button>
+
+          <button id="single-mode" type="button" disabled>
+            Single algorithm
+          </button>
         </div>
 
-        <div class="actions global-actions">
-          <button id="reset" type="button">Reset</button>
+        <div id="result-cards"></div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Algorithm</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="results-body"></tbody>
+        </table>
+
+        <h3>Performance comparison</h3>
+
+        <div class="view-toggle">
+          <button type="button" class="active" disabled>Runtime</button>
+          <button type="button" disabled>Nodes</button>
+          <button type="button" disabled>Edges</button>
         </div>
-        </aside>
+
+        <div id="performance-chart"></div>
+
+        <h3>Map layers</h3>
+
+        <label class="layer-option">
+          <input id="show-routes" type="checkbox" checked disabled />
+          Shortest paths
+        </label>
+
+        <label class="layer-option">
+          <input id="show-nodes" type="checkbox" disabled />
+          Explored nodes
+        </label>
+
+        <div class="actions">
+          <button id="back-btn" type="button">Back</button>
         </div>
-        <script type="module" src="/src/main.js"></script>
-  </body>
+      </div>
+      // fin
+      <div class="actions global-actions">
+        <button id="reset" type="button">Reset</button>
+      </div>
+    </aside>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+
 </html>
