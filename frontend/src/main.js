@@ -43,6 +43,8 @@ let replayTracks = {};
 let lastTableRefresh = 0;
 
 
+// Bounds from data/bloomington.osm; selection is limited to this area.
+const selectionBounds = L.latLngBounds([39.121, -86.591], [39.221, -86.470]);
 const map = L.map('map').setView([39.1653, -86.5264], 13);
 map.createPane('search-exploration').style.zIndex = '350';
 map.getPane('search-exploration').style.pointerEvents = 'none';
@@ -52,9 +54,38 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '&copy; OpenStreetMap contributors',
 }).addTo(map);
 
+const rectangleRing = (bounds) => [
+  [bounds.getSouth(), bounds.getWest()],
+  [bounds.getSouth(), bounds.getEast()],
+  [bounds.getNorth(), bounds.getEast()],
+  [bounds.getNorth(), bounds.getWest()],
+];
+
+L.polygon([rectangleRing(selectionBounds.pad(3)), rectangleRing(selectionBounds)], {
+  stroke: false,
+  fillColor: '#374151',
+  fillOpacity: 0.4,
+  fillRule: 'evenodd',
+  interactive: false,
+}).addTo(map);
+L.rectangle(selectionBounds, {
+  color: '#2563eb',
+  weight: 3,
+  fill: false,
+  interactive: false,
+}).addTo(map);
+
+map.fitBounds(selectionBounds.pad(0.1));
+map.setMaxBounds(selectionBounds.pad(0.35));
+
+function updateMinimumZoom() {
+  map.setMinZoom(map.getBoundsZoom(selectionBounds.pad(0.2)));
+}
+updateMinimumZoom();
+
 const mapResizeObserver = new ResizeObserver(() => {
   map.invalidateSize( { pan: false});
-
+  updateMinimumZoom();
 });
 
 mapResizeObserver.observe(document.getElementById('map'));
@@ -160,10 +191,10 @@ function getSelectedAlgoIds(){
 function updateSelectPrompt(){
   if(!selectPrompt)return;
   if(!startMarker){
-    selectPrompt.textContent = 'Click the map to place the start point please.';
+    selectPrompt.textContent = 'Click inside the outlined area to place the start point.';
 
   }else if (!endMarker){
-    selectPrompt.textContent = 'Now click the end point please.';
+    selectPrompt.textContent = 'Now click inside the outlined area to place the end point.';
   }
 }
 
@@ -218,7 +249,15 @@ function clearResults(){
   resultsBody.innerHTML = '';
 }
 
-function handleMarkerDragEnd() {
+function handleMarkerDragEnd(event) {
+  const marker = event.target;
+  const { lat, lng } = marker.getLatLng();
+  if (!selectionBounds.contains(marker.getLatLng())) {
+    marker.setLatLng([
+      Math.max(selectionBounds.getSouth(), Math.min(lat, selectionBounds.getNorth())),
+      Math.max(selectionBounds.getWest(), Math.min(lng, selectionBounds.getEast())),
+    ]);
+  }
   cancelRequest();
   clearLayers();
   clearResults();
@@ -305,8 +344,7 @@ function renderResultsTable(){
 
 
 map.on('click',function (e){
-
-  console.log(e.latlng.lat, e.latlng.lng );
+  if (!selectionBounds.contains(e.latlng)) return;
 
   if (!startMarker){
 
