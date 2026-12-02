@@ -9,9 +9,13 @@ def landmark_distance(node1, node2,):
 
     #Gets a minimum value to use as the heuristic for A*
     #using triangle inequality and landmarks
-    landmark_0 = abs(node1[0]-node2[0])
-    landmark_1 = abs(node1[1]-node2[1])
-    return max(landmark_0,landmark_1) * 0.995
+    best = 0.0
+    for d_u, d_goal in zip(node1, node2):
+        if math.isfinite(d_u) and math.isfinite(d_goal):
+            diff = d_u - d_goal
+            if diff > best:
+                best = diff
+    return best
 
 
 #Takes a graph, a start and end node

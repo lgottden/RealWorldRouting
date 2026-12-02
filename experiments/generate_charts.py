@@ -9,7 +9,7 @@ PALETTE = {
     "Dijkstra": "#4C72B0",
     "Bidirectional Dijkstra": "#DD8452",
     "A*": "#55A868",
-    "ALT": "#C44E52",
+    "ALT": "#8172B3"
 }
 
 BUCKET_ORDER = ["short", "medium", "long"]
