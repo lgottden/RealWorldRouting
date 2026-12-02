@@ -3,8 +3,8 @@
   "functions": {
     "app.py": {
       "maxDuration": 60,
-      "includeFiles": "data/bloomington.graphml",
-      "excludeFiles": "{frontend/**,tests/**,experiments/**,report/**,references/**,data/*.osm,data/*.pkl}"
+      "includeFiles": "data/{bloomington.graphml,landmark_distance.pkl}",
+      "excludeFiles": "{frontend/**,tests/**,experiments/**,report/**,references/**,data/*.osm,data/bloomington.pkl}"
     }
   }
 }

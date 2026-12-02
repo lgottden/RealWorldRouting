@@ -23,11 +23,11 @@ const ALGORITHMS = [
   { id: 'dijkstra', label: 'Dijkstra', color: '#e41a1c', available: true},
   { id: 'bidirectional', label: 'Bidirectional Dijkstra', color:'#377eb8', available: true},
   { id: 'astar', label: 'A*', color: '#4daf4a',available: true},
-  { id: 'alt', label: 'ALT', color: '#984ea3', available: false},
+  { id: 'alt', label: 'ALT', color: '#984ea3', available: true},
 ];
 
 const API_URL = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://127.0.0.1:8000' : '')).trim().replace(/\/+$/, '');
-const API_IDS = { dijkstra: 'dijkstra', bidirectional: 'bidirectional_dijkstra', astar: 'a_star' };
+const API_IDS = { dijkstra: 'dijkstra', bidirectional: 'bidirectional_dijkstra', astar: 'a_star', alt: 'alt' };
 let activeRequest = null;
 let requestGeneration = 0;
 const results = {};
