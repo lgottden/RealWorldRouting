@@ -4,6 +4,7 @@ from functools import partial
 from pathlib import Path
 from typing import Literal
 import math
+import pickle
 
 import networkx as nx
 from fastapi import FastAPI, HTTPException, Request
@@ -15,6 +16,8 @@ from shapely import wkt
 from .dijkstra import Dijkstra
 from .a_star import A_Star, heuristic_scale
 from .bidirectional_dijkstra import Bidi_Dijkstra
+from .alt import ALT
+
 
 ALGORITHMS = {
     "dijkstra": Dijkstra,
@@ -22,6 +25,32 @@ ALGORITHMS = {
     "bidirectional_dijkstra": Bidi_Dijkstra,
 }
 DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "bloomington.graphml"
+LANDMARK_PATH = DATA_PATH.with_name("landmark_distance.pkl")
+
+
+def run_alt(graph, start, goal, *, landmarks):
+
+    return ALT(graph, start, goal, landmarks)[:5]
+
+
+def validate_landmarks(graph, landmarks):
+    if not isinstance(landmarks, dict) or set(graph) - landmarks.keys():
+        raise ValueError("ALT landmark data must cover every graph node.")
+    widths = {len(landmarks[node]) for node in graph}
+    if len(widths) != 1 or not widths or next(iter(widths)) < 1:
+        raise ValueError("ALT landmark vectors must have the same nonzero length.")
+    for node in graph:
+        for value in landmarks[node]:
+            if math.isnan(value) or value < 0:
+                raise ValueError("ALT landmark distances must be nonnegative numbers or infinity.")
+
+    for u, v, edge in graph.edges(data=True):
+        for d_u, d_v in zip(landmarks[u], landmarks[v]):
+            if math.isfinite(d_v) and (
+                not math.isfinite(d_u) or 0.995 * (d_u - d_v) > edge["length"] + 1e-6
+            ):
+                raise ValueError("ALT landmark distances do not match the road graph.")
+    return next(iter(widths))
 
 
 class Location(BaseModel):
@@ -33,18 +62,22 @@ class RouteRequest(BaseModel):
     start: Location
     goal: Location
     include_search_steps: bool = False
-    algorithms: list[Literal["dijkstra", "a_star", "bidirectional_dijkstra"]] = Field(
-        default_factory=lambda: ["dijkstra"], min_length=1, max_length=3
+    algorithms: list[Literal["dijkstra", "a_star", "bidirectional_dijkstra", "alt"]] = Field(
+        default_factory=lambda: ["dijkstra"], min_length=1, max_length=4
     )
 
 
 class RoutingService:
-    def __init__(self, graph):
+    def __init__(self, graph, landmarks=None):
         self.graph = graph
 
         self.astar_scale = heuristic_scale(graph)
         self.algorithms = dict(ALGORITHMS)
         self.algorithms["a_star"] = partial(A_Star, scale=self.astar_scale)
+        self.landmark_count = 0
+        if landmarks is not None:
+            self.landmark_count = validate_landmarks(graph, landmarks)
+            self.algorithms["alt"] = partial(run_alt, landmarks=landmarks)
         crs = CRS.from_user_input(graph.graph["crs"])
         if not crs.is_projected or any(a.unit_name != "metre" for a in crs.axis_info):
             raise ValueError("The algorithms require a graph projected in metres.")
@@ -85,6 +118,8 @@ class RoutingService:
     def run(self, query):
         start, start_info = self.nearest(query.start)
         goal, goal_info = self.nearest(query.goal)
+        if any(name not in self.algorithms for name in query.algorithms):
+            raise HTTPException(422, "The requested algorithm is not loaded for this graph.")
         results = []
         for name in dict.fromkeys(query.algorithms):
             distance, route, count, explored, elapsed = self.algorithms[name](self.graph, start, goal)
@@ -101,14 +136,14 @@ class RoutingService:
                 "explored": {"type": "MultiPoint", "coordinates": [list(self.map_positions[n]) for n in unique_nodes]},
             }
             if query.include_search_steps:
-                # Indices preserve repeated visits without repeating coordinate pairs.
+
                 indices = {node: index for index, node in enumerate(unique_nodes)}
                 result["search_steps"] = [indices[node] for node in explored]
             results.append(result)
         return {"start": start_info, "goal": goal_info, "results": results}
 
 
-def load_service(path=DATA_PATH):
+def load_service(path=DATA_PATH, landmark_path=LANDMARK_PATH):
 
     graph = nx.read_graphml(path, node_type=int, force_multigraph=True)
     for _,data in graph.nodes(data=True):
@@ -117,7 +152,12 @@ def load_service(path=DATA_PATH):
         data["length"] = float(data["length"])
         if not math.isfinite(data["length"]) or data["length"] < 0:
             raise ValueError("Road lengths must be finite and nonnegative.")
-    return RoutingService(graph)
+    landmarks = None
+    if landmark_path is not None:
+
+        with Path(landmark_path).open("rb") as stream:
+            landmarks = pickle.load(stream)
+    return RoutingService(graph, landmarks=landmarks)
 
 
 @asynccontextmanager
@@ -140,7 +180,7 @@ app.add_middleware(
 @app.get("/health")
 def health(request: Request):
     service = request.app.state.routing
-    return {"status": "ok", "nodes": len(service.graph), "algorithms": list(ALGORITHMS), "astar_heuristic_scale": service.astar_scale}
+    return {"status": "ok", "nodes": len(service.graph), "algorithms": list(service.algorithms), "astar_heuristic_scale": service.astar_scale, "landmark_count": service.landmark_count}
 
 
 @app.post("/route")

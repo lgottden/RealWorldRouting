@@ -82,6 +82,11 @@ it is not needed to serve existing GraphML or run the algorithms.
 
 ### API contract
 
+All four algorithms are available: `dijkstra`, `a_star`, `bidirectional_dijkstra`, and
+`alt`. The API loads `data/landmark_distance.pkl` once at startup for ALT and validates
+it against the road graph. Regenerate the landmark data if that graph changes. ALT uses
+the same route, runtime, explored-node, and optional replay fields as the other algorithms.
+
 - `GET /health`: graph node count and available algorithms.
 - `POST /route`: coordinates and one or more algorithms.
 - `GET /docs`: interactive request/response documentation.
@@ -92,7 +97,7 @@ Example request to `http://127.0.0.1:8000/route`:
 {
   "start": {"lat": 39.1653, "lon": -86.5264},
   "goal": {"lat": 39.1700, "lon": -86.5100},
-  "algorithms": ["dijkstra", "a_star", "bidirectional_dijkstra"]
+  "algorithms": ["dijkstra", "a_star", "bidirectional_dijkstra", "alt"]
 }
 ```
 
@@ -131,7 +136,6 @@ and edge cases such as unreachable destinations and identical start/end points.
 
 ### Remaining project work
 
-- ALT has not yet been implemented and is not advertised by the API.
 - The algorithm interface currently returns explored nodes, but not examined edges;
   edge visualization and edge counts need backend instrumentation.
 - The full frontend presentation remains to be added.

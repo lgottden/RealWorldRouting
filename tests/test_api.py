@@ -47,7 +47,7 @@ def test_real_route_contract(client, service):
 
 
 def test_invalid_requests(client):
-    for change in [ {'algorithms': ['alt']}, {'algorithms': []}, {'start': {'lat': 100, 'lon': 0}} ]:
+    for change in [ {'algorithms': ['unsupported']}, {'algorithms': []}, {'start': {'lat': 100, 'lon': 0}} ]:
         assert client.post('/route', json=payload() | change).status_code == 422
     assert client.post('/route', json=payload() | {'start': {'lat': 0, 'lon': 0}}).status_code == 422
 
