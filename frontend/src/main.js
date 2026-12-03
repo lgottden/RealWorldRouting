@@ -103,6 +103,10 @@ const runBtn = document.getElementById('run-btn');
 const backBtn = document.getElementById('back-btn');
 const resetBtn = document.getElementById('reset');
 const apiStatus = document.getElementById('api-status');
+const performanceChart = document.getElementById('performance-chart');
+const runtimeBtn = document.getElementById('runtime-btn');
+const nodesBtn = document.getElementById('nodes-btn');
+let selectedMetric = 'runtime';
 const addressSearches = Object.fromEntries(['start', 'end'].map((kind) => {
   const form = document.getElementById(`${kind}-address-form`);
   return [kind, {
@@ -260,6 +264,7 @@ function clearResults(){
     delete results[id];
   });
   resultsBody.innerHTML = '';
+  renderPerformanceChart();
 }
 
 function clearAddressSearch(search) {
@@ -375,6 +380,55 @@ function renderResultsTable(){
   if (focusedAlgorithm) {
     resultsBody.querySelector(`input[data-algorithm-id="${focusedAlgorithm}"]`)?.focus({ preventScroll: true });
   }
+}
+
+function renderPerformanceChart() {
+  performanceChart.innerHTML = '';
+
+  const metric = selectedMetric === 'runtime'
+    ? 'runtime_ms'
+    :'unique_explored_count';
+  
+  const completed = ALGORITHMS.filter((algo) =>
+    results[algo.id]?.status === 'ok' &&
+    Number.isFinite(results[algo.id][metric])
+  );
+
+runtimeBtn.disabled = completed.length === 0;
+nodesBtn.disabled = completed.length === 0;
+
+if (!completed.length) return ;
+
+const maxValue = Math.max(
+    ...completed.map((algo) => results[algo.id][metric])
+  );
+
+  completed.forEach((algo) => {
+    const value = results[algo.id][metric];
+    const width = maxValue > 0 ? (value / maxValue) * 100 : 0;
+
+    const formattedValue = selectedMetric === 'runtime'
+      ? `${value.toFixed(2)} ms`
+      : value.toLocaleString();
+
+    const row = document.createElement('div');
+    row.className = 'chart-row';
+
+    row.innerHTML = `
+      <div class="chart-label">
+        <span>${algo.label}</span>
+        <span class="chart-value">${formattedValue}</span>
+      </div>
+
+      <div class="chart-track">
+        <div class="chart-fill"
+          style="width: ${width}%; background-color: ${algo.color}">
+        </div>
+      </div>
+    `;
+
+    performanceChart.appendChild(row);
+  });
 }
 
 
@@ -500,6 +554,7 @@ runBtn.addEventListener('click', async function () {
     }
     if (bounds.isValid()) map.fitBounds(bounds.pad(0.15), { maxZoom: 17 });
     apiStatus.textContent = `Calculated. Points snapped ${data.start.snap_distance_m.toFixed(0)} m and ${data.goal.snap_distance_m.toFixed(0)} m to roads.`;
+    renderPerformanceChart();
     startReplay();
   } catch (error) {
     if (generation !== requestGeneration || error.name === 'AbortError') return;
@@ -507,6 +562,7 @@ runBtn.addEventListener('click', async function () {
     stopPlayback();
     clearLayers();
     renderResultsTable();
+    renderPerformanceChart();
     apiStatus.textContent = error instanceof TypeError
       ? import.meta.env.DEV
         ? `Cannot reach the routing API at ${API_URL}. Start the Python server and try again.`
@@ -707,4 +763,22 @@ resetBtn.addEventListener('click', function () {
 });
 
 // starting state
+runtimeBtn.addEventListener('click',() =>{
+  selectedMetric = 'runtime';
+
+  runtimeBtn.classList.add('active');
+  nodesBtn.classList.remove('active');
+
+  renderPerformanceChart();
+});
+
+nodesBtn.addEventListener('click',() =>{
+  selectedMetric = 'nodes';
+
+  nodesBtn.classList.add('active');
+  runtimeBtn.classList.remove('active');
+
+  renderPerformanceChart();
+});
+
 showState();

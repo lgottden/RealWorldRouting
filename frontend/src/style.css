@@ -195,3 +195,59 @@ td {
 @media (max-width: 768px) {
   .selection-actions button { min-height: 44px; }
 }
+
+#performance-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 16px 0 24px;
+}
+
+.chart-row {
+  width: 100%;
+}
+
+.chart-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.chart-value {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-track {
+  width: 100%;
+  height: 14px;
+  background: #e2e8f0;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.chart-fill {
+  height: 100%;
+  border-radius: 5px;
+  transition: width 0.4s ease;
+}
+
+.chart-note {
+  font-size: 12px;
+  color: #64748b;
+}
+
+#panel .view-toggle button.active {
+  background: #1e293b;
+  color: white;
+  border-color: #1e293b;
+}
+
+.view-toggle button {
+  flex: 1;
+  min-width: 0;
+}
