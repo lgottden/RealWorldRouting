@@ -40,6 +40,29 @@
     <aside id="panel">
       <h2>Routing Algorithms</h2>
 
+      <section id="address-search" aria-label="Find route endpoints">
+        <p>Search for a start or end address, or click inside the map boundary.</p>
+        <form id="start-address-form" class="address-form">
+          <label for="start-address">Start address</label>
+          <div class="address-entry">
+            <input id="start-address" type="search" placeholder="Address or place in Bloomington" autocomplete="off" required />
+            <button type="submit">Search</button>
+          </div>
+          <p id="start-address-status" class="address-status" role="status" aria-live="polite"></p>
+          <ul id="start-address-results" class="address-results" aria-label="Start address matches" hidden></ul>
+        </form>
+        <form id="end-address-form" class="address-form">
+          <label for="end-address">End address</label>
+          <div class="address-entry">
+            <input id="end-address" type="search" placeholder="Address or place in Bloomington" autocomplete="off" required />
+            <button type="submit">Search</button>
+          </div>
+          <p id="end-address-status" class="address-status" role="status" aria-live="polite"></p>
+          <ul id="end-address-results" class="address-results" aria-label="End address matches" hidden></ul>
+        </form>
+        <p class="address-attribution">Search by <a href="https://photon.komoot.io/">Photon</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
+      </section>
+
       <div id="state-select" class="state-section">
         <p id="select-prompt">Click the map to place a start point and an end point</p>
       </div>

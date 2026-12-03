@@ -33,6 +33,23 @@ body,
   gap: 16px;
 }
 
+#address-search { display: grid; gap: 12px; }
+#address-search > p { margin: 0; }
+.address-form { display: grid; gap: 6px; }
+.address-form label { font-weight: 600; }
+.address-entry { display: flex; gap: 6px; }
+.address-entry input { flex: 1; min-width: 0; padding: 8px; font: inherit; }
+.address-entry button { padding: 8px 10px; cursor: pointer; }
+.address-entry button:disabled { cursor: wait; }
+.address-status { margin: 0; font-size: 0.85rem; color: #526173; }
+.address-status:empty { display: none; }
+.address-results { margin: 0; padding: 0; list-style: none; border: 1px solid #d0d7de; border-radius: 6px; overflow: hidden; }
+.address-results[hidden] { display: none; }
+.address-results li + li { border-top: 1px solid #e5e7eb; }
+.address-results button { width: 100%; padding: 8px; border: 0; background: #fff; text-align: left; font: inherit; cursor: pointer; }
+.address-results button:hover, .address-results button:focus-visible { background: #eef3f9; }
+#address-search .address-attribution { font-size: 0.75rem; color: #526173; }
+
 .algo-option {
   display: flex;
   align-items: center;

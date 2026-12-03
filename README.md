@@ -68,6 +68,14 @@ select one or more algorithms, and click **Run**. The map shows the
 road route and explored nodes; the panel reports distance, algorithm runtime, unique
 nodes, and recorded visits. Click **Reset** to clear the trip; drag either marker to change an endpoint.
 
+You can also search for a start or end address in the side panel. Submit a search, then
+choose a match to place or move that marker. Search results are restricted to the outlined
+Bloomington area; points selected by clicking or dragging obey the same boundary. Address
+search uses the public [Photon demo service](https://github.com/komoot/photon#demo-server),
+which permits reasonable project use but does not guarantee availability. The app only
+searches when you submit a query, not on every keystroke. To use another Photon-compatible
+geocoder, set `VITE_GEOCODER_URL` in `frontend/.env.local` before starting Vite.
+
 The API loads `data/bloomington.graphml` once at startup, independently of the shell's
 working directory. OSMnx is only needed to regenerate the dataset with `data/read_map.py`;
 it is not needed to serve existing GraphML or run the algorithms.
@@ -126,7 +134,7 @@ and edge cases such as unreachable destinations and identical start/end points.
 - ALT has not yet been implemented and is not advertised by the API.
 - The algorithm interface currently returns explored nodes, but not examined edges;
   edge visualization and edge counts need backend instrumentation.
-- Address search/geocoding and the full frontend presentation remain to be added.
+- The full frontend presentation remains to be added.
 - The existing dataset is consumed as provided. Its drivable-road filtering and
   suitability for the evaluation should be confirmed by the data/validation owner.
 - The complete algorithm suite still needs the full evaluation dataset and benchmark campaign.

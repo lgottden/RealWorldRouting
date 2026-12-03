@@ -27,6 +27,7 @@ const ALGORITHMS = [
 ];
 
 const API_URL = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://127.0.0.1:8000' : '')).trim().replace(/\/+$/, '');
+const GEOCODER_URL = (import.meta.env.VITE_GEOCODER_URL || 'https://photon.komoot.io/api').trim();
 const API_IDS = { dijkstra: 'dijkstra', bidirectional: 'bidirectional_dijkstra', astar: 'a_star' };
 let activeRequest = null;
 let requestGeneration = 0;
@@ -102,6 +103,18 @@ const runBtn = document.getElementById('run-btn');
 const backBtn = document.getElementById('back-btn');
 const resetBtn = document.getElementById('reset');
 const apiStatus = document.getElementById('api-status');
+const addressSearches = Object.fromEntries(['start', 'end'].map((kind) => {
+  const form = document.getElementById(`${kind}-address-form`);
+  return [kind, {
+    kind,
+    form,
+    input: document.getElementById(`${kind}-address`),
+    results: document.getElementById(`${kind}-address-results`),
+    status: document.getElementById(`${kind}-address-status`),
+    button: form.querySelector('button[type="submit"]'),
+    controller: null,
+  }];
+}));
 const replaySpeed = document.getElementById('replay-speed');
 const replayBtn = document.getElementById('replay-btn');
 const pauseBtn = document.getElementById('pause-btn');
@@ -249,22 +262,45 @@ function clearResults(){
   resultsBody.innerHTML = '';
 }
 
-function handleMarkerDragEnd(event) {
-  const marker = event.target;
-  const { lat, lng } = marker.getLatLng();
-  if (!selectionBounds.contains(marker.getLatLng())) {
-    marker.setLatLng([
-      Math.max(selectionBounds.getSouth(), Math.min(lat, selectionBounds.getNorth())),
-      Math.max(selectionBounds.getWest(), Math.min(lng, selectionBounds.getEast())),
-    ]);
-  }
+function clearAddressSearch(search) {
+  search.controller?.abort();
+  search.controller = null;
+  search.button.disabled = false;
+  search.results.replaceChildren();
+  search.results.hidden = true;
+  search.status.textContent = '';
+}
+
+function setPoint(kind, latlng, label) {
+  if (!selectionBounds.contains(latlng)) return;
+  const search = addressSearches[kind];
+  clearAddressSearch(search);
   cancelRequest();
   clearLayers();
   clearResults();
-  if (startMarker && endMarker){
-    appState = 'choose';
-    showState();
+
+  let marker = kind === 'start' ? startMarker : endMarker;
+  if (marker) marker.setLatLng(latlng);
+  else {
+    marker = L.marker(latlng, { draggable: true, icon: markerStyle })
+      .addTo(map)
+      .bindTooltip(kind === 'start' ? 'Start' : 'End');
+    marker.on('dragend', handleMarkerDragEnd);
+    if (kind === 'start') startMarker = marker;
+    else endMarker = marker;
   }
+  search.input.value = label || `${latlng.lat.toFixed(5)}, ${latlng.lng.toFixed(5)}`;
+  appState = startMarker && endMarker ? 'choose' : 'select';
+  showState();
+}
+
+function handleMarkerDragEnd(event) {
+  const marker = event.target;
+  const { lat, lng } = marker.getLatLng();
+  setPoint(marker === startMarker ? 'start' : 'end', L.latLng(
+    Math.max(selectionBounds.getSouth(), Math.min(lat, selectionBounds.getNorth())),
+    Math.max(selectionBounds.getWest(), Math.min(lng, selectionBounds.getEast())),
+  ));
 }
 
 function renderResultsTable(){
@@ -343,26 +379,79 @@ function renderResultsTable(){
 
 
 
-map.on('click',function (e){
-  if (!selectionBounds.contains(e.latlng)) return;
+function addressLabel(properties) {
+  const street = [properties.housenumber, properties.street].filter(Boolean).join(' ');
+  return [...new Set([properties.name, street, properties.city, properties.state].filter(Boolean))].join(', ');
+}
 
-  if (!startMarker){
+async function searchAddress(search) {
+  clearAddressSearch(search);
+  const query = search.input.value.trim();
+  if (!query) return;
 
-    startMarker = L.marker(e.latlng, { draggable: true, icon: markerStyle })
-    .addTo(map)
-    .bindTooltip('Start');
-    startMarker.on('dragend',handleMarkerDragEnd);
-    updateSelectPrompt();
+  const controller = new AbortController();
+  search.controller = controller;
+  search.button.disabled = true;
+  search.status.textContent = 'Searching addresses…';
 
-  }else if(!endMarker) {
-    endMarker =  L.marker(e.latlng, { draggable: true, icon: markerStyle })
-    .addTo(map)
-    .bindTooltip('End');
-    endMarker.on('dragend',handleMarkerDragEnd)
-    appState = 'choose';
-    showState();
+  try {
+    const url = new URL(GEOCODER_URL);
+    url.searchParams.set('q', query);
+    url.searchParams.set('bbox', selectionBounds.toBBoxString());
+    url.searchParams.set('limit', '5');
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) throw new Error('Address search is temporarily unavailable.');
+    const data = await response.json();
+    if (!Array.isArray(data.features)) throw new Error('Address search returned an unexpected response.');
+    if (search.controller !== controller) return;
+
+    const matches = data.features.flatMap((feature) => {
+      const [lon, lat] = feature.geometry?.coordinates || [];
+      if (!Number.isFinite(lat) || !Number.isFinite(lon) || !selectionBounds.contains([lat, lon])) return [];
+      return [{ lat, lon, label: addressLabel(feature.properties || {}) || 'Unnamed location' }];
+    });
+    if (!matches.length) {
+      search.status.textContent = 'No matches inside the outlined area. Try a fuller Bloomington address.';
+      return;
+    }
+    search.status.textContent = `Choose a ${search.kind} location from the matches below.`;
+    for (const match of matches) {
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = match.label;
+      button.addEventListener('click', () => {
+        setPoint(search.kind, L.latLng(match.lat, match.lon), match.label);
+        map.panTo([match.lat, match.lon]);
+        search.status.textContent = `${search.kind === 'start' ? 'Start' : 'End'} location selected.`;
+      });
+      item.appendChild(button);
+      search.results.appendChild(item);
+    }
+    search.results.hidden = false;
+  } catch (error) {
+    if (search.controller !== controller || error.name === 'AbortError') return;
+    search.status.textContent = error.message || 'Address search failed. Try again.';
+  } finally {
+    if (search.controller === controller) {
+      search.controller = null;
+      search.button.disabled = false;
+    }
   }
-  updateRunButton();
+}
+
+for (const search of Object.values(addressSearches)) {
+  search.form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    searchAddress(search);
+  });
+  search.input.addEventListener('input', () => clearAddressSearch(search));
+}
+
+map.on('click', (event) => {
+  if (!selectionBounds.contains(event.latlng)) return;
+  if (!startMarker) setPoint('start', event.latlng);
+  else if (!endMarker) setPoint('end', event.latlng);
 });
 
 // Connect Run, Back, and Reset
@@ -591,6 +680,10 @@ backBtn.addEventListener('click', function () {
 
 resetBtn.addEventListener('click', function () {
   cancelRequest();
+  for (const search of Object.values(addressSearches)) {
+    clearAddressSearch(search);
+    search.input.value = '';
+  }
 
   if (startMarker) {
     startMarker.remove();
