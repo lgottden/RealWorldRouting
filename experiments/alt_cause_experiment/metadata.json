@@ -1,0 +1,40 @@
+{
+  "purpose": "Isolate heuristic strength, landmark count/placement, and per-query overhead in ALT.",
+  "standalone_script": "experiments/alt_cause_experiment.py",
+  "production_source_modified": false,
+  "graph": "data/bloomington.pkl",
+  "queries": "tests/test_queries.json",
+  "seed": 20261207,
+  "repeats": 3,
+  "queries_per_repeat": 1500,
+  "fixed_landmarks": [
+    180589169,
+    1012314540
+  ],
+  "spread_landmarks_in_order": [
+    1709175859,
+    1012314540,
+    180599630,
+    7411062891,
+    180589169,
+    4548788089,
+    1709201000,
+    6992502993
+  ],
+  "spread_method": "Euclidean farthest-point selection restricted to the largest SCC",
+  "landmark_preprocessing": "Dijkstra from each landmark on the reversed directed graph",
+  "saved_table_max_error_m": 2.1827872842550278e-11,
+  "preprocessing_seconds": 0.9401805000379682,
+  "astar_scale": 0.999999999999,
+  "runtime_scope": "perf_counter_ns around shared search loop and route reconstruction; excludes setup, graph loading, preprocessing, and output writing",
+  "visit_count": "nonstale queue removals (same definition for every arm)",
+  "heuristic_strength": "h(start,goal) / NetworkX reference shortest distance for that query",
+  "platform": "win32",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "completed_query_runs": 27000,
+  "query_campaign_seconds": 740.7,
+  "networkx_version": "3.7",
+  "pandas_version": "3.1.2",
+  "seaborn_version": "0.13.2",
+  "matplotlib_version": "3.10.7"
+}
