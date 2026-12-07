@@ -133,17 +133,3 @@ npm run build
 
 The tests check API responses, route correctness against NetworkX, coordinate conversion,
 and edge cases such as unreachable destinations and identical start/end points.
-
-### Project status and remaining work
-
-- [x] Implement ALT and expose it through the API and frontend, using precomputed landmark distances.
-- [x] Add start/end address search and keep searched, clicked, and dragged points within the outlined area.
-- [x] Benchmark all four algorithms on the current Bloomington query set (500 short, 500 medium,
-  and 500 long trips); results and charts are in `experiments/` and `report/figures/`.
-- [ ] Record examined edges in each algorithm and add edge counts and visualization. The current
-  interface records explored nodes only.
-- [ ] Finish the remaining frontend presentation.
-- [ ] Confirm the road graph's drivable-road filtering and suitability for the evaluation with
-  the data/validation owner.
-- [ ] Agree on the final evaluation dataset, then run and report the final benchmark campaign
-  on that dataset. The current results cover Bloomington only.
